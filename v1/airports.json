@@ -1,7 +1,7 @@
 {
   "_schema_version": "0.2",
-  "data_version": 5,
-  "generated_at": "2026-11-20T10:51:00Z",
+  "data_version": 6,
+  "generated_at": "2026-12-26T11:40:00Z",
   "source_repo": "https://github.com/igalness/lounge-math-data",
   "_notes": [
     "Every field that can go stale carries verified_on + source.",
@@ -206,7 +206,7 @@
       "name": "Sofia Airport Vasil Levski",
       "city": "Sofia",
       "country": "BG",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": true,
         "schengen": true,
@@ -221,15 +221,15 @@
         "verified_on": "2026-11-18",
         "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
       },
-      "zone_split": true,
-      "zone_warning": "Terminal 2 lounge is in the Schengen zone; passport control is after it for non-Schengen flights.",
+      "zone_split": false,
+      "zone_warning": "Lounge (Terminal 2) is before passport control; non-Schengen flights clear passports after it.",
       "lounges": [
         {
           "id": "sof-primeclass-t2",
           "name": "Primeclass Lounge — Terminal 2",
           "display_name": "Primeclass T2",
-          "zone": "schengen",
-          "location": "Terminal 2, departures, after security and passport control, Level 2 opposite Duty Free, near Gate C1. 540 m² plus terrace.",
+          "zone": "all_international",
+          "location": "Terminal 2, departures, after security and before passport control, Level 2 opposite Duty Free, near Gate C1. 540 m² plus terrace.",
           "gate_hint": "L2, Gate C1",
           "operator": "TAV Primeclass · Priority Pass",
           "opening_hours": {
@@ -266,7 +266,7 @@
             "verified_on": "2026-11-19",
             "source": "https://fakti.bg/en/imoti/1045141-vasil-levski-airport-with-a-new-acquisition-for-passengers-for-1-million-euros-videophotos"
           },
-          "note": "Lounge sits in the Schengen area; non-Schengen passengers clear passport control after leaving it. Walk-in €60 is from a press report of the opening (TAV lists no price); LoungePair sells a 3 h pass for about US$58. No lounge in Terminal 1 as of Nov 2026 (a T1 Primeclass is contracted, not open).",
+          "note": "Lounge sits in the Schengen area; non-Schengen passengers can use it and clear passport control after leaving it (first-hand, Igal, on a non-Schengen departure from Terminal 2; reported 2026-12-26). Walk-in €60 is from a press report of the opening (TAV lists no price); LoungePair sells a 3 h pass for about US$58. No lounge in Terminal 1 as of Nov 2026 (a T1 Primeclass is contracted, not open).",
           "warning": "Non-Schengen departures: passport control comes after the lounge — budget queue time."
         }
       ],
@@ -360,7 +360,7 @@
       "name": "Burgas Airport",
       "city": "Burgas",
       "country": "BG",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": true,
         "schengen": true,
@@ -375,15 +375,15 @@
         "verified_on": "2026-11-19",
         "source": "https://burgas-airport.bg/en/passenger-guide/check"
       },
-      "zone_split": true,
-      "zone_warning": "Lounge sits in the Schengen zone; border control for non-Schengen flights comes after it.",
+      "zone_split": false,
+      "zone_warning": "Lounge is before passport control; non-Schengen flights clear passports after it.",
       "lounges": [
         {
           "id": "boj-airport-lounge",
           "name": "Burgas Airport Lounge",
           "display_name": "Burgas Lounge",
-          "zone": "schengen",
-          "location": "Terminal 2, departures, after security and passport control, ground floor, Schengen zone, opposite Gate 5 (Priority Pass; DragonPass says near Gate 1).",
+          "zone": "all_international",
+          "location": "Terminal 2, central part of departures, ground floor, after security and before passport control, directly opposite Gate 5.",
           "gate_hint": "GF, Gate 5",
           "operator": "Fraport Twin Star · Priority Pass · DragonPass",
           "opening_hours": {
@@ -421,8 +421,8 @@
             "verified_on": "2026-11-19",
             "source": "https://www.loungepair.com/at/BOJ/burgas-airport-lounge-burgas-airport/?currency=EUR"
           },
-          "note": "The airport's own VIP page still says Terminal 1; Priority Pass and LoungePair place it in Terminal 2 (Schengen departures) — unresolved. DragonPass showed 'temporarily closed for runway works until April 2026' on 2026-11-19, Priority Pass shows it open.",
-          "warning": "Lounge is in the Schengen zone; non-Schengen departures clear border control after it."
+          "note": "The airport says the lounge serves both Schengen gates and, after the passport check, non-Schengen gates (https://burgas-airport.bg/bg/informaciya-za-ptnici/vip-uslugi, read 2026-12-26). The same page gives longer hours: 07:00–00:00 from 15 Sep to 30 Apr, 24/7 from 1 May to 15 Sep; the stored hours are Priority Pass's, the stricter ones (D35).",
+          "warning": "Non-Schengen departures: passport control comes after the lounge — budget queue time."
         }
       ],
       "terminal_alternative": {
