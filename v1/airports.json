@@ -1,7 +1,7 @@
 {
   "_schema_version": "0.3",
   "data_version": 7,
-  "generated_at": "2026-12-26T13:02:00Z",
+  "generated_at": "2026-12-26T13:04:00Z",
   "source_repo": "https://github.com/igalness/lounge-math-data",
   "_notes": [
     "Every field that can go stale carries verified_on + source.",
@@ -1231,13 +1231,13 @@
             "source": "https://www.prioritypass.com/en-GB/lounges/turkey/antalya/ayt5-comfort-lounge"
           },
           "entry_window": {
-            "max_stay_hours": 3,
+            "max_stay_hours": 2,
             "confidence": "scraped",
-            "verified_on": "2026-11-19",
-            "source": "https://www.prioritypass.com/en-GB/lounges/turkey/antalya/ayt5-comfort-lounge"
+            "verified_on": "2026-12-26",
+            "source": "https://cip.antalya-airport.aero/"
           },
           "restrictions": [
-            "Max stay 3 h",
+            "Paid entry: 2 h, then €10 per extra hour; Priority Pass visits 3 h",
             "Smoking area inside",
             "Access may be restricted in peak season"
           ],
@@ -1251,11 +1251,13 @@
             "source": "https://www.loungepair.com/at/AYT/antalya-airport-international-terminal-2-cip-lounge"
           },
           "price": {
-            "walk_in_eur": null,
-            "prepaid_typical_eur": null,
-            "confidence": "unknown"
+            "walk_in_eur": 85,
+            "prepaid_typical_eur": 65,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://cip.antalya-airport.aero/"
           },
-          "note": "No official price; LoungePair sells a 3 h pass for about US$33. The airport's own Prices section did not load."
+          "note": "Prices are Fraport TAV's own, incl. VAT, valid to 31 Dec 2026: €85 walk-in, €65 online. Max stay stored as the paid 2 h term (D37)."
         },
         {
           "id": "ayt-comfort-domestic",
@@ -1364,13 +1366,13 @@
             "source": "https://www.istairport.com/en/flights/airport-guides/departing-passenger-guide/services/special-passenger-services/iga-lounge"
           },
           "price": {
-            "walk_in_eur": 95.83,
+            "walk_in_eur": 104.17,
             "prepaid_typical_eur": null,
             "confidence": "scraped",
-            "verified_on": "2026-11-19",
+            "verified_on": "2026-12-26",
             "source": "https://www.istairport.com/en/services/discover/iga-pass-experiences/iga-pass-premium-services/iga-lounge"
           },
-          "note": "€95.83 plus VAT for adults (or 2,333 TRY); iGA Pass Daily (lounge up to 6 h plus fast track) €120 plus VAT. Max stay stored as the paid 6 h term (D37); Priority Pass visits are capped at 2 h."
+          "note": "€104.17 plus VAT for adults, €52.09 plus VAT for ages 7–12; iGA Pass Daily (lounge up to 6 h plus fast track) €120 plus VAT (iGA, read 2026-12-26). Max stay stored as the paid 6 h term (D37); Priority Pass visits are capped at 2 h."
         },
         {
           "id": "ist-iga-domestic",
