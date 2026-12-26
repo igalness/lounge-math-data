@@ -32,6 +32,14 @@ LoungeMath shows a traveller *a time*. A wrong time sends someone to the wrong l
 6. Leave out `verdict` unless you are the maintainer. The app computes the verdict from the data.
 7. Run `python3 scripts/validate.py` and open a PR. Put your evidence in the PR body: a screenshot, a redacted receipt, a link.
 
+## Terminals and domestic lounges
+
+- Add `terminals` only where they differ, and list at least two. Each has a `code`, a `name` and its own stamped `airside_access`.
+- Keep the airport-level `airside_access` equal to the **strictest** terminal's: the one with the smallest known `hard_limit_hours_before`. Only `note` may differ. The app uses it when it doesn't know the traveller's terminal.
+- A lounge's `terminal` is the `code` of a listed terminal. Leave it out if you don't know it.
+- A lounge for domestic flights only gets `"zone": "domestic"`. Leave domestic lounges out at Schengen airports, where domestic flights use the Schengen side.
+- `before_passport_control` is `true` when you reach the lounge before passport control. Leave it out if you don't know, and say in `location` or `note` how you know.
+
 ## CI rejects bad stamps
 
 `.github/workflows/validate.yml` runs on every push and pull request and fails when:
@@ -39,6 +47,8 @@ LoungeMath shows a traveller *a time*. A wrong time sends someone to the wrong l
 - a `verified` or `scraped` stamp has no `verified_on` or no `source`;
 - a date is not a real calendar day, or is in the future;
 - a field is not in the schema, or has the wrong type or enum value;
+- `terminals` breaks one of the rules above;
+- the schema loses or retypes something that is already in `v1/`;
 - `v1/` changed but `data_version` was not bumped above the value on `main`.
 
 A PR with a red check is not reviewed.

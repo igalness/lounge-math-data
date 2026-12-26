@@ -18,6 +18,12 @@ Checks, in order:
      error; pass --base-ref '' when there is no main yet (CI does this). The
      check is skipped when the file is unchanged (a docs-only PR needs no bump, and a push to
      main compares main with itself).
+  4. Terminals (contract C3) — an airport with "terminals" keeps an
+     airport-level airside_access equal to its strictest terminal's, terminal
+     codes are unique, and a lounge's "terminal" is one of them.
+  5. Additive schema (contract C1) — against origin/main, a schema under v1
+     may gain fields and enum values but not lose or retype any, because
+     shipped apps keep reading v1/. A breaking change goes to v2/.
 
 Usage: python3 scripts/validate.py [--root DIR] [--base-ref origin/main]
 """
@@ -112,6 +118,8 @@ def schema_errors(value, schema: dict, root: dict, path: str = "$") -> list[str]
             errors.append(f"{path}: {json.dumps(value)} is not a valid {fmt}")
     if _is_type(value, "number") and "minimum" in schema and value < schema["minimum"]:
         errors.append(f"{path}: {value} is below the minimum {schema['minimum']}")
+    if isinstance(value, list) and len(value) < schema.get("minItems", 0):
+        errors.append(f"{path}: needs at least {schema['minItems']} items, has {len(value)}")
     if isinstance(value, list) and "items" in schema:
         for i, item in enumerate(value):
             errors += schema_errors(item, schema["items"], root, f"{path}[{i}]")
@@ -163,6 +171,112 @@ def stamp_errors(node, today: dt.date, path: str = "$") -> list[str]:
         for i, item in enumerate(node):
             label = item.get("iata") or item.get("id") if isinstance(item, dict) else None
             errors += stamp_errors(item, today, f"{path}[{label or i}]")
+    return errors
+
+
+# MARK: - Terminals (C3)
+
+# What "equal to the strictest terminal" compares. `note` is prose and may differ.
+ACCESS_KEYS = ("hard_limit_hours_before", "automated_bp_gate", "confidence", "verified_on", "source")
+
+
+def _known_limit(access) -> float | None:
+    """The cap in hours, or None when it is missing or its stamp would render
+    NO DATA (unknown confidence, or a dated kind with no date)."""
+    if not isinstance(access, dict):
+        return None
+    limit = access.get("hard_limit_hours_before")
+    confidence = access.get("confidence")
+    if not _is_type(limit, "number") or not isinstance(confidence, str):
+        return None
+    if confidence == "rule" or (confidence in DATED and access.get("verified_on")):
+        return limit
+    return None
+
+
+def strictest_terminal(terminals: list[dict]) -> dict | None:
+    """The terminal with the smallest known cap (matrix Rule 10): that is the
+    latest allowed entry. First listed wins a tie; None when no cap is known."""
+    known = [t for t in terminals if _known_limit(t.get("airside_access")) is not None]
+    return min(known, key=lambda t: _known_limit(t["airside_access"]), default=None)
+
+
+def terminal_errors(data) -> list[str]:
+    errors: list[str] = []
+    airports = data.get("airports") if isinstance(data, dict) else None
+    for airport in airports if isinstance(airports, list) else []:
+        if not isinstance(airport, dict):
+            continue
+        path = f"$.airports[{airport.get('iata')}]"
+        listed = airport.get("terminals")
+        terminals = [t for t in listed if isinstance(t, dict)] if isinstance(listed, list) else []
+        codes = [t.get("code") for t in terminals]
+        for code in sorted({str(c) for c in codes if codes.count(c) > 1}):
+            errors.append(f"{path}.terminals: code {code} is listed more than once")
+
+        lounges = airport.get("lounges")
+        for lounge in lounges if isinstance(lounges, list) else []:
+            if isinstance(lounge, dict) and "terminal" in lounge and lounge["terminal"] not in codes:
+                errors.append(f"{path}.lounges[{lounge.get('id')}].terminal: "
+                              f"{json.dumps(lounge['terminal'])} is not one of the airport's terminals")
+
+        if not terminals:
+            continue
+        access = airport.get("airside_access")
+        access = access if isinstance(access, dict) else {}
+        strictest = strictest_terminal(terminals)
+        if strictest is None:
+            if _known_limit(access) is not None:
+                errors.append(f"{path}.airside_access: states a limit, but no terminal has a known one")
+            continue
+        for key in ACCESS_KEYS:
+            want, have = strictest["airside_access"].get(key), access.get(key)
+            if want != have:
+                errors.append(f"{path}.airside_access.{key}: {json.dumps(have)} must equal the strictest "
+                              f"terminal's ({strictest.get('code')}: {json.dumps(want)})")
+    return errors
+
+
+# MARK: - Additive schema (C1)
+
+def _types(schema: dict) -> set[str]:
+    types = schema.get("type", [])
+    return set(types if isinstance(types, list) else [types])
+
+
+def _expand(schema: dict, root: dict) -> dict:
+    """Follow $ref, so moving a block into $defs is not read as a change."""
+    while "$ref" in schema:
+        schema = _resolve(root, schema["$ref"])
+    return schema
+
+
+def additive_errors(old: dict, new: dict, old_root: dict, new_root: dict, path: str = "$") -> list[str]:
+    old, new = _expand(old, old_root), _expand(new, new_root)
+    errors: list[str] = []
+    if _types(old) and (not _types(new) or not _types(new) <= _types(old)):
+        errors.append(f"{path}: type changed from {sorted(_types(old))} to {sorted(_types(new))}")
+    for value in old.get("enum", []):
+        if value not in new.get("enum", [value]):
+            errors.append(f"{path}: enum value {json.dumps(value)} was removed")
+    for key in old.get("required", []):
+        if key not in new.get("required", []):
+            errors.append(f"{path}: {json.dumps(key)} is no longer required")
+    for key, sub in old.get("properties", {}).items():
+        if key not in new.get("properties", {}):
+            errors.append(f"{path}: field {json.dumps(key)} was removed")
+        else:
+            errors += additive_errors(sub, new["properties"][key], old_root, new_root, f"{path}.{key}")
+    if len(new.get("allOf", [])) < len(old.get("allOf", [])):
+        errors.append(f"{path}: allOf entry was removed")
+    for old_part, new_part in zip(old.get("allOf", []), new.get("allOf", [])):
+        errors += additive_errors(old_part, new_part, old_root, new_root, path)
+    for key in ("items", "additionalProperties"):
+        if isinstance(old.get(key), dict):
+            if isinstance(new.get(key), dict):
+                errors += additive_errors(old[key], new[key], old_root, new_root, f"{path}[]")
+            else:
+                errors.append(f"{path}: {key} was removed")
     return errors
 
 
@@ -221,7 +335,13 @@ def validate(root: Path, base_ref: str | None, today: dt.date) -> list[str]:
         schema = json.loads((root / schema_rel).read_text(encoding="utf-8"))
         errors += [f"{rel}: {e}" for e in schema_errors(data, schema, schema)]
         errors += [f"{rel}: {e}" for e in stamp_errors(data, today)]
+        errors += [f"{rel}: {e}" for e in terminal_errors(data)]
         if base_ref:
+            old_schema = base_text(root, base_ref, schema_rel)
+            if old_schema is not None:
+                old = json.loads(old_schema)
+                errors += [f"{schema_rel}: {e} — v1 only changes additively"
+                           for e in additive_errors(old, schema, old, schema)]
             errors += version_errors(rel, data, text, base_text(root, base_ref, rel))
     return errors
 
