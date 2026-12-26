@@ -119,6 +119,90 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(validate.version_errors("v1/airports.json", self.airports, text, None), [])
         self.assertEqual(validate.version_errors("v1/airports.json", self.airports, text, text), [])
 
+    # MARK: - Terminals (C3)
+
+    def airport(self, data, iata):
+        return next(a for a in data["airports"] if a["iata"] == iata)
+
+    def test_airportLevelLimitThatIsNotTheStrictestTerminalsFails(self):
+        for limit in (3, None):
+            data = copy.deepcopy(self.airports)
+            self.airport(data, "TLV")["airside_access"]["hard_limit_hours_before"] = limit
+            errors = self.run_with(data)
+            self.assertTrue(any("TLV" in e and "must equal the strictest" in e for e in errors), errors)
+
+    def test_missingAirportLevelBlockFailsWhenATerminalHasALimit(self):
+        data = copy.deepcopy(self.airports)
+        del self.airport(data, "SOF")["airside_access"]
+        errors = self.run_with(data)
+        self.assertTrue(any("SOF" in e and "must equal the strictest" in e for e in errors), errors)
+
+    def test_airportLevelLimitWithNoKnownTerminalLimitFails(self):
+        data = copy.deepcopy(self.airports)
+        for terminal in self.airport(data, "TLV")["terminals"]:
+            terminal["airside_access"]["hard_limit_hours_before"] = None
+        errors = self.run_with(data)
+        self.assertTrue(any("no terminal has a known one" in e for e in errors), errors)
+
+    def test_strictestTerminalFollowsRule10(self):
+        def terminal(code, limit, **stamp):
+            stamp = stamp or {"confidence": "verified", "verified_on": "2026-11-18"}
+            return {"code": code, "airside_access": {"hard_limit_hours_before": limit, **stamp}}
+
+        def strictest(*terminals):
+            found = validate.strictest_terminal(list(terminals))
+            return found and found["code"]
+
+        self.assertEqual(strictest(terminal("T1", 2), terminal("T3", 3)), "T1")
+        self.assertEqual(strictest(terminal("T1", None), terminal("T3", 3)), "T3")
+        self.assertEqual(strictest(terminal("T1", 2, confidence="verified"), terminal("T3", 3)), "T3")
+        self.assertEqual(strictest(terminal("T1", 2), terminal("T3", 2)), "T1")
+        self.assertIsNone(strictest(terminal("T1", None), terminal("T3", None)))
+
+    def test_singleTerminalFails(self):
+        data = copy.deepcopy(self.airports)
+        self.airport(data, "TLV")["terminals"].pop()
+        self.assertTrue(any("needs at least 2 items" in e for e in self.run_with(data)))
+
+    def test_duplicateTerminalCodeFails(self):
+        data = copy.deepcopy(self.airports)
+        self.airport(data, "TLV")["terminals"][1]["code"] = "T1"
+        self.assertTrue(any("listed more than once" in e for e in self.run_with(data)))
+
+    def test_loungeInAnUnlistedTerminalFails(self):
+        for iata in ("TLV", "LCA"):  # with terminals, and without any
+            data = copy.deepcopy(self.airports)
+            self.airport(data, iata)["lounges"][0]["terminal"] = "T9"
+            errors = self.run_with(data)
+            self.assertTrue(any("not one of the airport's terminals" in e for e in errors), errors)
+
+    # MARK: - Additive schema (C1)
+
+    def additive_errors(self, change):
+        old = json.loads((ROOT / "schema/airports.schema.json").read_text())
+        new = copy.deepcopy(old)
+        change(new["$defs"])
+        return validate.additive_errors(old, new, old, new)
+
+    def test_addingAFieldOrAnEnumValueIsAdditive(self):
+        def change(defs):
+            defs["lounge"]["properties"]["extra"] = {"type": "string"}
+            defs["lounge"]["properties"]["zone"]["enum"].append("transit")
+        self.assertEqual(self.additive_errors(change), [])
+
+    def test_breakingSchemaChangesFail(self):
+        lounge = lambda defs: defs["lounge"]["properties"]
+        changes = {
+            "was removed": lambda defs: lounge(defs).pop("note"),
+            "enum value": lambda defs: lounge(defs)["zone"]["enum"].remove("domestic"),
+            'field "verified_on" was removed': lambda defs: defs["stamp"]["properties"].pop("verified_on"),
+            "type changed": lambda defs: lounge(defs)["note"].update(type="number"),
+            "no longer required": lambda defs: defs["airport"]["required"].remove("border"),
+        }
+        for expected, change in changes.items():
+            errors = self.additive_errors(change)
+            self.assertTrue(any(expected in e for e in errors), (expected, errors))
+
 
 if __name__ == "__main__":
     unittest.main()

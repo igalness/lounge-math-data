@@ -1,12 +1,13 @@
 {
-  "_schema_version": "0.2",
-  "data_version": 6,
-  "generated_at": "2026-12-26T11:40:00Z",
+  "_schema_version": "0.3",
+  "data_version": 7,
+  "generated_at": "2026-12-26T13:02:00Z",
   "source_repo": "https://github.com/igalness/lounge-math-data",
   "_notes": [
     "Every field that can go stale carries verified_on + source.",
     "confidence: 'verified' = human/first-hand, 'scraped' = agent, 'rule' = a border or policy rule rather than a datapoint (carries no verified_on and never goes stale), 'unknown' = do not display as fact.",
-    "Only airports with real sourced data are included. Do not backfill from memory."
+    "Only airports with real sourced data are included. Do not backfill from memory.",
+    "Where an airport has 'terminals', its airport-level airside_access repeats the strictest terminal's. A lounge with zone 'domestic' serves domestic flights only."
   ],
   "airports": [
     {
@@ -221,6 +222,33 @@
         "verified_on": "2026-11-18",
         "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
       },
+      "terminals": [
+        {
+          "code": "T1",
+          "name": "Terminal 1",
+          "airside_access": {
+            "hard_limit_hours_before": 2,
+            "automated_bp_gate": true,
+            "note": "Security opens only about 2–2.5 h before departure; stored as the 2 h cap (D35/D36).",
+            "confidence": "verified",
+            "verified_on": "2026-11-18",
+            "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
+          },
+          "note": "Low-cost terminal. No lounge open here as of Nov 2026."
+        },
+        {
+          "code": "T2",
+          "name": "Terminal 2",
+          "airside_access": {
+            "hard_limit_hours_before": null,
+            "automated_bp_gate": true,
+            "note": "No cap published. Boarding passes are machine-read before security.",
+            "confidence": "verified",
+            "verified_on": "2026-11-18",
+            "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
+          }
+        }
+      ],
       "zone_split": false,
       "zone_warning": "Lounge (Terminal 2) is before passport control; non-Schengen flights clear passports after it.",
       "lounges": [
@@ -229,6 +257,8 @@
           "name": "Primeclass Lounge — Terminal 2",
           "display_name": "Primeclass T2",
           "zone": "all_international",
+          "terminal": "T2",
+          "before_passport_control": true,
           "location": "Terminal 2, departures, after security and before passport control, Level 2 opposite Duty Free, near Gate C1. 540 m² plus terrace.",
           "gate_hint": "L2, Gate C1",
           "operator": "TAV Primeclass · Priority Pass",
@@ -284,7 +314,7 @@
       "name": "Varna Airport",
       "city": "Varna",
       "country": "BG",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": true,
         "schengen": true,
@@ -307,6 +337,7 @@
           "name": "VIP/Business Lounge",
           "display_name": "VIP Lounge",
           "zone": "all_international",
+          "before_passport_control": true,
           "location": "Terminal 2, airside, ground floor of the departure hall, in front of Gate 1; terrace with apron view. Before border control.",
           "gate_hint": "GF, Gate 1",
           "operator": "Fraport Twin Star · Priority Pass · DragonPass",
@@ -383,6 +414,7 @@
           "name": "Burgas Airport Lounge",
           "display_name": "Burgas Lounge",
           "zone": "all_international",
+          "before_passport_control": true,
           "location": "Terminal 2, central part of departures, ground floor, after security and before passport control, directly opposite Gate 5.",
           "gate_hint": "GF, Gate 5",
           "operator": "Fraport Twin Star · Priority Pass · DragonPass",
@@ -1169,7 +1201,7 @@
       "name": "Antalya Airport",
       "city": "Antalya",
       "country": "TR",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": false,
         "schengen": false,
@@ -1182,7 +1214,7 @@
         "confidence": "unknown"
       },
       "zone_split": true,
-      "zone_warning": "International flights use T2; the domestic terminal's lounge is not listed (D38).",
+      "zone_warning": "International flights use T2; domestic flights use the domestic terminal. Each has its own lounge.",
       "lounges": [
         {
           "id": "ayt-comfort-t2",
@@ -1224,6 +1256,47 @@
             "confidence": "unknown"
           },
           "note": "No official price; LoungePair sells a 3 h pass for about US$33. The airport's own Prices section did not load."
+        },
+        {
+          "id": "ayt-comfort-domestic",
+          "name": "Comfort Lounge — Domestic Terminal",
+          "display_name": "Comfort Domestic",
+          "zone": "domestic",
+          "location": "Domestic Terminal, 2nd floor, right after security control, next to Gate 7.",
+          "gate_hint": "2F, Gate 7",
+          "operator": "Fraport TAV · Priority Pass",
+          "opening_hours": {
+            "always_open": true,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.prioritypass.com/en-GB/lounges/turkey/antalya/ayt6-cip-lounge-domestic"
+          },
+          "entry_window": {
+            "max_stay_hours": 2,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://cip.antalya-airport.aero/"
+          },
+          "restrictions": [
+            "Domestic flights only",
+            "Paid entry: 2 h, then €10 per extra hour; Priority Pass visits 3 h",
+            "Separate smoking area outside the lounge"
+          ],
+          "amenities": {
+            "showers": null,
+            "wifi": true,
+            "power": null,
+            "call_booths": null,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://cip.antalya-airport.aero/"
+          },
+          "price": {
+            "walk_in_eur": null,
+            "prepaid_typical_eur": null,
+            "confidence": "unknown"
+          },
+          "note": "Listed by Priority Pass as CIP Lounge Domestic (Domestic Terminal 3). Sold in lira: 2,000 TRY walk-in, 1,500 TRY online, incl. VAT, valid to 31 Dec 2026 (Fraport TAV, read 2026-12-26) — not stored as EUR. Max stay stored as the paid 2 h term (D37)."
         }
       ],
       "terminal_alternative": {
@@ -1238,7 +1311,7 @@
       "name": "Istanbul Airport",
       "city": "Istanbul",
       "country": "TR",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": false,
         "schengen": false,
@@ -1254,7 +1327,7 @@
         "source": "https://www.istairport.com/en/flights/airport-guides/departing-passenger-guide/services/complimentary-services/check-in-counters"
       },
       "zone_split": true,
-      "zone_warning": "International and domestic floors have separate lounges; the domestic one is not listed (D38).",
+      "zone_warning": "International and domestic floors have separate lounges; you can only use the ones on your side.",
       "lounges": [
         {
           "id": "ist-iga-international",
@@ -1298,6 +1371,46 @@
             "source": "https://www.istairport.com/en/services/discover/iga-pass-experiences/iga-pass-premium-services/iga-lounge"
           },
           "note": "€95.83 plus VAT for adults (or 2,333 TRY); iGA Pass Daily (lounge up to 6 h plus fast track) €120 plus VAT. Max stay stored as the paid 6 h term (D37); Priority Pass visits are capped at 2 h."
+        },
+        {
+          "id": "ist-iga-domestic",
+          "name": "iGA Lounge — Domestic",
+          "display_name": "iGA Domestic",
+          "zone": "domestic",
+          "location": "Domestic departures floor, after security, to the left of Gate G11.",
+          "gate_hint": "Gate G11",
+          "operator": "iGA · Priority Pass",
+          "opening_hours": {
+            "always_open": true,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.prioritypass.com/en-GB/lounges/turkey/istanbul/ist11-iga-lounge-dom"
+          },
+          "entry_window": {
+            "max_stay_hours": 6,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.istairport.com/en/services/discover/iga-pass-experiences/iga-pass-premium-services/iga-lounge"
+          },
+          "restrictions": [
+            "Domestic flights only",
+            "Paid entry: 6 h from first entry; Priority Pass members: 2 h"
+          ],
+          "amenities": {
+            "showers": null,
+            "wifi": true,
+            "power": null,
+            "call_booths": null,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.istairport.com/en/services/discover/iga-pass-experiences/iga-pass-premium-services/iga-lounge"
+          },
+          "price": {
+            "walk_in_eur": null,
+            "prepaid_typical_eur": null,
+            "confidence": "unknown"
+          },
+          "note": "Sold in lira: 2,500 TRY plus VAT for adults, 1,250 TRY plus VAT for ages 7–12 (iGA, read 2026-12-26) — not stored as EUR. Max stay stored as the paid 6 h term (D37). Another page on the airport's site places it opposite Gate G6; Priority Pass agrees with G11."
         }
       ],
       "terminal_alternative": {
@@ -1312,7 +1425,7 @@
       "name": "Istanbul Sabiha Gökçen International Airport",
       "city": "Istanbul",
       "country": "TR",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": false,
         "schengen": false,
@@ -1328,7 +1441,7 @@
         "source": "https://isgweb.azurewebsites.net/passengers-and-visitors/before-flight/formality-and-rules/departing-passengers"
       },
       "zone_split": true,
-      "zone_warning": "International and domestic lounges are separate; the domestic one is not listed (D38).",
+      "zone_warning": "International and domestic lounges are separate; you can only use the ones on your side.",
       "lounges": [
         {
           "id": "saw-plaza-bosphorus",
@@ -1453,6 +1566,49 @@
             "confidence": "unknown"
           },
           "note": "No walk-in price published; LoungePair sells a 3 h pass for about US$31."
+        },
+        {
+          "id": "saw-plaza-anadolu",
+          "name": "Plaza Premium Lounge — Anadolu (Domestic)",
+          "display_name": "Plaza Anadolu",
+          "zone": "domestic",
+          "location": "Domestic departures level, after security, mezzanine floor.",
+          "gate_hint": "Mezzanine",
+          "operator": "Plaza Premium · Priority Pass",
+          "opening_hours": {
+            "always_open": true,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.plazapremiumlounge.com/en-uk/find/europe/turkiye/istanbul/istanbul-sabiha-gokcen-international-airport/anadolu"
+          },
+          "entry_window": {
+            "max_stay_hours": 3,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.flypgs.com/en/travel-services/other-travel-services/isg-lounge"
+          },
+          "restrictions": [
+            "Domestic flights only",
+            "Pegasus-sold entry €49 incl. VAT, valid 3 h; Priority Pass visits 2 h",
+            "Online booking at least 1 h ahead; otherwise walk in"
+          ],
+          "amenities": {
+            "showers": null,
+            "wifi": true,
+            "power": true,
+            "call_booths": null,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.plazapremiumlounge.com/en-uk/find/europe/turkiye/istanbul/istanbul-sabiha-gokcen-international-airport/anadolu"
+          },
+          "price": {
+            "walk_in_eur": null,
+            "prepaid_typical_eur": 57,
+            "confidence": "scraped",
+            "verified_on": "2026-12-26",
+            "source": "https://www.plazapremiumlounge.com/en-uk/find/europe/turkiye/istanbul/istanbul-sabiha-gokcen-international-airport/anadolu"
+          },
+          "note": "€57 is the operator's 'from' price online; Pegasus sells entry to its own passengers for €49. Max stay stored as the paid 3 h term (D37)."
         }
       ],
       "terminal_alternative": {
@@ -1467,7 +1623,7 @@
       "name": "Ben Gurion Airport",
       "city": "Tel Aviv",
       "country": "IL",
-      "updated_at": "2026-11-19",
+      "updated_at": "2026-12-26",
       "border": {
         "eu": false,
         "schengen": false,
@@ -1482,6 +1638,33 @@
         "verified_on": "2026-11-18",
         "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
       },
+      "terminals": [
+        {
+          "code": "T1",
+          "name": "Terminal 1",
+          "airside_access": {
+            "hard_limit_hours_before": 2,
+            "automated_bp_gate": true,
+            "note": "Security opens only about 2–2.5 h before departure; stored as the 2 h cap (D35/D36).",
+            "confidence": "verified",
+            "verified_on": "2026-11-18",
+            "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
+          },
+          "note": "Low-cost international and domestic flights; reopened to domestic on 28 Jun 2026 and to international on 1 Jul 2026 after closing in March (https://travel.yahoo.com/news/articles/ben-gurions-terminal-1-reopens-091007956.html, read 2026-12-26). No lounge."
+        },
+        {
+          "code": "T3",
+          "name": "Terminal 3",
+          "airside_access": {
+            "hard_limit_hours_before": null,
+            "automated_bp_gate": true,
+            "note": "No cap published. Boarding passes are machine-read before security.",
+            "confidence": "verified",
+            "verified_on": "2026-11-18",
+            "source": "first-hand · Igal · 2026-11-18 (capture sheet)"
+          }
+        }
+      ],
       "zone_split": true,
       "zone_warning": "Terminal 1 (low-cost) has no lounge and a late-opening security line; Terminal 3 has the lounges.",
       "lounges": [
@@ -1490,6 +1673,7 @@
           "name": "Aspire Lounge — Concourse E",
           "display_name": "Aspire E",
           "zone": "all_international",
+          "terminal": "T3",
           "location": "Terminal 3, Concourse E, airside after security and passport control, opposite Gate E2. No lounge in Terminal 1.",
           "gate_hint": "T3, Gate E2",
           "operator": "Aspire (Swissport/QAS)",
@@ -1531,6 +1715,7 @@
           "name": "Jetex VIP Lounge — Concourse C",
           "display_name": "Jetex C",
           "zone": "all_international",
+          "terminal": "T3",
           "location": "Terminal 3, duty-free area of Concourse C, near the synagogue.",
           "gate_hint": "T3, Concourse C",
           "operator": "Jetex (LAYAM)",

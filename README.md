@@ -15,15 +15,19 @@ The app bundles a snapshot of `v1/` at build time and does one `GET` on launch w
 ## Layout
 
 ```
-v1/airports.json             airports with dated, sourced lounge data (schema 0.2)
+v1/airports.json             airports with dated, sourced lounge data (schema 0.3)
 v1/countries.json            ISO-3166 country -> EU / Schengen border rule
 schema/*.schema.json         JSON Schema 2020-12
-scripts/validate.py          schema + stamp rules + data_version check (stdlib only)
+scripts/validate.py          schema, stamp, terminal and data_version checks (stdlib only)
 scripts/test_validate.py     proves the validator rejects bad files
 .github/workflows/validate.yml  runs both on every push and pull request
 ```
 
 Run locally: `python3 scripts/validate.py && python3 -m unittest discover -s scripts`.
+
+## Compatibility
+
+`v1/` only ever changes additively: fields and enum values may be added, never removed or retyped, and `validate.py` enforces it. Readers must ignore keys they don't know and treat an unknown enum value as `unknown`. A breaking change goes to `v2/`, and `v1/` stays served.
 
 ## Contributing
 
