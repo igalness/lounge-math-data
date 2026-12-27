@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://igalness.github.io/lounge-math-data/schema/airports.schema.json",
-  "title": "LoungeMath airports (schema 0.2)",
+  "title": "LoungeMath airports (schema 0.3)",
   "type": "object",
   "required": ["data_version", "generated_at", "source_repo", "airports"],
   "properties": {
-    "_schema_version": { "const": "0.2" },
+    "_schema_version": { "const": "0.3" },
     "data_version": { "type": "integer", "minimum": 1 },
     "generated_at": { "type": "string", "format": "date-time" },
     "source_repo": { "type": "string", "format": "uri" },
@@ -27,6 +27,25 @@
         "source": { "type": "string", "minLength": 1 }
       }
     },
+    "airside_access": {
+      "allOf": [{ "$ref": "#/$defs/stamp" }],
+      "properties": {
+        "hard_limit_hours_before": { "type": ["number", "null"] },
+        "automated_bp_gate": { "type": ["boolean", "null"] },
+        "note": { "type": "string" }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "required": ["code", "name", "airside_access"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9]{1,4}$" },
+        "name": { "type": "string", "minLength": 1 },
+        "airside_access": { "$ref": "#/$defs/airside_access" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
     "airport": {
       "type": "object",
       "required": ["iata", "name", "city", "country", "updated_at", "border", "lounges"],
@@ -46,13 +65,12 @@
             "ees_applies_to_schengen_destinations": { "type": ["boolean", "null"] }
           }
         },
-        "airside_access": {
-          "allOf": [{ "$ref": "#/$defs/stamp" }],
-          "properties": {
-            "hard_limit_hours_before": { "type": ["number", "null"] },
-            "automated_bp_gate": { "type": ["boolean", "null"] },
-            "note": { "type": "string" }
-          }
+        "airside_access": { "$ref": "#/$defs/airside_access" },
+        "terminals": {
+          "description": "Only where terminals differ. airside_access above must equal the strictest terminal's (validate.py).",
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/terminal" }
         },
         "zone_split": { "type": ["boolean", "null"] },
         "zone_warning": { "type": "string" },
@@ -88,7 +106,16 @@
         "gate_hint": { "type": "string" },
         "operator": { "type": "string" },
         "location": { "type": "string" },
-        "zone": { "enum": ["schengen", "non_schengen", "all_international", "unknown"] },
+        "zone": { "enum": ["schengen", "non_schengen", "all_international", "domestic", "unknown"] },
+        "terminal": {
+          "description": "The code of one of the airport's terminals. Leave out when not known.",
+          "type": "string",
+          "minLength": 1
+        },
+        "before_passport_control": {
+          "description": "true when the lounge is reached before passport control. Absent or null is unknown.",
+          "type": ["boolean", "null"]
+        },
         "note": { "type": "string" },
         "warning": { "type": "string" },
         "restrictions": { "type": "array", "items": { "type": "string" } },
