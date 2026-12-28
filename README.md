@@ -2,6 +2,8 @@
 
 The airport and lounge data behind **LoungeMath**, the iOS app that answers "when can I start working airside, and is the paid lounge worth it?".
 
+[Get LoungeMath on the App Store](https://apps.apple.com/app/id6820940419) (free, iPhone).
+
 ## Served URLs (GitHub Pages)
 
 | File | URL |
